@@ -1,0 +1,29 @@
+{
+  "name": "tetris-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cross-platform Tetris sharing one game engine between a Chrome extension and a VS Code extension.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "generate:icons": "node scripts/generate-icons.mjs && node scripts/generate-vscode-icon.mjs",
+    "build:shared": "tsc -p shared && node scripts/copy-shared.mjs",
+    "build:chrome": "npm run build:shared && tsc -p chrome-extension",
+    "build:vscode": "npm run build:shared && tsc -p vscode-extension && tsc -p vscode-extension/webview",
+    "build": "npm run build:chrome && npm run build:vscode",
+    "watch": "node scripts/watch.mjs",
+    "clean": "node scripts/clean.mjs",
+    "package:chrome": "node scripts/package-chrome.mjs",
+    "package:vscode": "node scripts/package-vscode.mjs",
+    "package": "npm run build && npm run package:chrome && npm run package:vscode",
+    "chrome": "npm run build:chrome && node scripts/launch-chrome.mjs",
+    "vscode": "npm run build:vscode && node scripts/launch-vscode.mjs"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.0.270",
+    "@types/node": "^22.7.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^3.1.0",
+    "typescript": "^5.6.2"
+  }
+}

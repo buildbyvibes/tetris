@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Tetris</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header id="app-header">
+        <h1>TETRIS</h1>
+        <button id="mute-btn" type="button" aria-label="Toggle sound" title="Toggle sound">🔊</button>
+      </header>
+      <canvas id="game-canvas" tabindex="0"></canvas>
+      <footer id="app-footer">
+        <span>← → Move · ↓ Soft drop · Space Hard drop</span>
+        <span>↑ Rotate CW · Z Rotate CCW · P Pause · R Restart</span>
+      </footer>
+    </div>
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

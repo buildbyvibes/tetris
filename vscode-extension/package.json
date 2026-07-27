@@ -1,0 +1,30 @@
+{
+  "name": "tetris-vscode",
+  "displayName": "Tetris",
+  "description": "Classic NES-style Tetris playable inside VS Code, with SRS rotation, ghost piece, hold, and a 7-bag randomizer.",
+  "version": "1.0.0",
+  "publisher": "local-dev",
+  "private": true,
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["Other", "Visualization"],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "tetris.play",
+        "title": "Tetris: Play",
+        "category": "Tetris"
+      }
+    ]
+  },
+  "activationEvents": [
+    "onCommand:tetris.play"
+  ],
+  "scripts": {
+    "vscode:prepublish": "tsc -p . && tsc -p webview"
+  }
+}

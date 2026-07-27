@@ -1,0 +1,12 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "rootDir": ".",
+    "outDir": "out",
+    "lib": ["ES2021"],
+    "types": ["node", "vscode"]
+  },
+  "include": ["extension.ts"]
+}
