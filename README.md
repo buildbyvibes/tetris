@@ -10,6 +10,20 @@ TypeScript game engine, two hosts:
 Both are fully offline, use plain HTML5 Canvas (no game frameworks), and
 share every line of gameplay logic from `shared/`.
 
+Repo: https://github.com/AjayKarki/tetris (private)
+
+## Getting the code
+
+```
+git clone git@github.com:AjayKarki/tetris.git
+cd tetris
+npm install
+npm run build
+```
+
+That's it — see [Installation](#installation) below for what `npm run build`
+does, and the two sections after it for loading each extension.
+
 ## Controls
 
 | Key | Action |
@@ -146,14 +160,16 @@ run on your behalf.
    [Marketplace management page](https://marketplace.visualstudio.com/manage)
    (or `npx vsce create-publisher <id>`), then replace `"publisher": "local-dev"`
    in `vscode-extension/package.json` with it, and remove `"private": true`.
-3. Add a `"repository"` field once this project has a real git remote (vsce
-   warns without one, but will still package/publish).
+3. Make the GitHub repo public (it's currently **private** — the Marketplace
+   listing's "repository" link won't resolve for anyone else while it stays
+   private): `gh repo edit AjayKarki/tetris --visibility public`.
 4. `npx vsce login <publisher>` (pastes in your PAT), then from
    `vscode-extension/`: `npx vsce publish`.
 
-`vscode-extension/package.json` already has `"license": "MIT"` and
+`vscode-extension/package.json` already has `"license": "MIT"`,
 `"icon": "media/icon.png"` (regenerate via `npm run generate:icons` if you
-change the icon design) — both are required by the Marketplace listing.
+change the icon design), and a `"repository"` field pointing at this repo —
+all required by the Marketplace listing.
 
 ## Development
 

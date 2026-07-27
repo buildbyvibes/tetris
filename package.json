@@ -4,6 +4,10 @@
   "private": true,
   "description": "Cross-platform Tetris sharing one game engine between a Chrome extension and a VS Code extension.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AjayKarki/tetris.git"
+  },
   "type": "module",
   "scripts": {
     "generate:icons": "node scripts/generate-icons.mjs && node scripts/generate-vscode-icon.mjs",
