@@ -67,6 +67,17 @@ export class ScoreManager {
   }
 }
 
+const GARBAGE_LINES: Record<number, number> = { 1: 0, 2: 1, 3: 2, 4: 4 };
+
+/** Garbage rows sent to opponents for a line clear (versus multiplayer). Mirrors combo/back-to-back state at the moment of the clear. */
+export function garbageForClear(linesCleared: number, combo: number, backToBack: boolean): number {
+  if (linesCleared === 0) return 0;
+  let garbage = GARBAGE_LINES[linesCleared] ?? 0;
+  if (linesCleared === 4 && backToBack) garbage += 1;
+  if (combo > 1) garbage += Math.floor((combo - 1) / 2);
+  return garbage;
+}
+
 /** Milliseconds a piece takes to fall one row at the given level (Tetris Guideline formula). */
 export function gravityIntervalMs(level: number): number {
   const seconds = Math.pow(0.8 - (level - 1) * 0.007, level - 1);

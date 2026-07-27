@@ -2,13 +2,17 @@
 
 Classic NES-style Tetris with a modern feel (SRS rotation + wall kicks, ghost
 piece, hold, 7-bag randomizer, lock delay, combo/back-to-back scoring). One
-TypeScript game engine, two hosts:
+TypeScript game engine, three hosts:
 
 - **Chrome extension** (Manifest V3) — click the toolbar icon, play in the popup.
 - **VS Code extension** — run `Tetris: Play` from the Command Palette.
+- **LAN multiplayer** — a browser client + Node server for up to 4 players
+  versus battle on the same local network (see
+  [LAN multiplayer](#lan-multiplayer) below).
 
-Both are fully offline, use plain HTML5 Canvas (no game frameworks), and
-share every line of gameplay logic from `shared/`.
+The single-player hosts are fully offline, use plain HTML5 Canvas (no game
+frameworks), and share every line of gameplay logic from `shared/` — as does
+the multiplayer client.
 
 Repo: https://github.com/AjayKarki/tetris (private)
 
@@ -51,7 +55,8 @@ tetris/
 │   ├── audio.ts         # Procedural Web Audio sound effects (no audio assets)
 │   ├── input.ts         # InputManager — keyboard -> held state + discrete events
 │   ├── engine.ts        # Game — ties it all together; the only class hosts drive
-│   └── renderer.ts       # Renderer — pure canvas drawing from a GameSnapshot
+│   ├── renderer.ts      # Renderer — pure canvas drawing from a GameSnapshot
+│   └── protocol.ts      # Client<->server message types for LAN multiplayer
 │
 ├── chrome-extension/    # Manifest V3 popup host
 │   ├── manifest.json
@@ -69,6 +74,18 @@ tetris/
 │       ├── app.ts        # Boots Game+Renderer inside the webview
 │       ├── style.css     # Uses VS Code theme CSS variables (light/dark aware)
 │       └── shared/       # Generated: a vendored copy of the compiled engine
+│
+├── web-client/          # Browser client for LAN multiplayer (static, server-hosted)
+│   ├── index.html       # Join / lobby / game screens
+│   ├── app.ts           # Boots Game+Renderer for your own board, network wiring
+│   ├── network.ts       # Thin WebSocket <-> ServerMessage/ClientMessage wrapper
+│   ├── style.css
+│   └── shared/          # Generated: a vendored copy of the compiled engine
+│
+├── server/              # LAN multiplayer server (Node)
+│   ├── server.ts        # HTTP static file server + WebSocket upgrade
+│   ├── room.ts          # Single-room player roster, match state, attack routing
+│   └── shared/          # Generated: a vendored copy of the compiled engine
 │
 ├── scripts/             # Node build helpers (copy/package/launch/clean)
 ├── package.json          # npm scripts orchestrating the whole build
@@ -139,6 +156,38 @@ Produces `dist-packages/tetris-vscode-extension.vsix`. In VS Code, run
 High scores persist via `context.globalState`, keyed per-machine. The webview
 adapts automatically to your current color theme (light/dark/high-contrast).
 
+## LAN multiplayer
+
+Up to 4 players on the same local network can play a versus match: clearing
+2 or more lines sends "garbage" rows to a random opponent still in the game;
+last player standing wins. One player hosts, everyone else joins from a
+browser (desktop or phone) — no extension install needed for that.
+
+**To host:**
+
+```
+npm run host
+```
+
+This builds the web client + server and starts listening on port 7777 (or
+`PORT=<n> npm run host` to use a different one), then prints the LAN
+addresses to share, e.g.:
+
+```
+Share one of these with the other players on your LAN (up to 4 total):
+
+  http://192.168.1.42:7777
+```
+
+Everyone on the same Wi-Fi/LAN (including the host) opens that address in a
+browser, enters a name, and joins the lobby. Once 2–4 players are in, any
+player can click **Start Match**. Each player's own board plays full-size;
+opponents' boards are shown live as small read-only panels alongside it.
+
+This only works when all players are on the same local network (same Wi-Fi
+or router) — it does not work over the public internet, and there's no
+matchmaking or account system, by design (it's one ad-hoc room per host).
+
 ## Publishing
 
 Both stores require an account only you can create — these steps can't be
@@ -188,11 +237,12 @@ panel) to pick up changes — there's no HMR, since there's no bundler.
 | Script | What it does |
 | --- | --- |
 | `npm install` | Install dev dependencies (TypeScript, `@types/*`, `@vscode/vsce`) |
-| `npm run build` | Full build: shared engine + both extensions |
-| `npm run watch` | Watch-mode build for all three projects |
+| `npm run build` | Full build: shared engine + both extensions + web client + server |
+| `npm run watch` | Watch-mode build for all projects |
 | `npm run package` | Build, then produce a Chrome `.zip` and a VS Code `.vsix` in `dist-packages/` |
 | `npm run chrome` | Build the Chrome extension and open `chrome://extensions/` |
 | `npm run vscode` | Build the VS Code extension and launch an Extension Development Host |
+| `npm run host` | Build the web client + server and start the LAN multiplayer server |
 | `npm run clean` | Remove all compiled/generated output |
 | `npm run generate:icons` | Regenerate the Chrome toolbar icons and the VS Code Marketplace icon |
 
@@ -212,6 +262,9 @@ panel) to pick up changes — there's no HMR, since there's no bundler.
   delta-time based, not frame-count based) and responsive canvas resizing
 - Procedural sound effects synthesized with the Web Audio API — no audio
   assets are shipped
+- LAN multiplayer versus mode: clearing 2+ lines sends garbage rows (with a
+  single random gap) to an opponent, shown as a red warning bar before it's
+  inserted; last player standing wins (see [LAN multiplayer](#lan-multiplayer))
 
 ## Code quality
 

@@ -11,7 +11,7 @@ import type {
 import { DEFAULT_CONFIG } from './types.js';
 import { Board } from './board.js';
 import { RandomBag } from './random.js';
-import { ScoreManager, gravityIntervalMs } from './scoring.js';
+import { ScoreManager, gravityIntervalMs, garbageForClear } from './scoring.js';
 import { spawnPosition } from './pieces.js';
 import { canMove, dropDistance, isGrounded } from './collision.js';
 import { tryRotate } from './rotation.js';
@@ -28,6 +28,8 @@ export interface GameOptions {
   initialHighScore?: number;
   onSound?: (event: SoundEvent) => void;
   onHighScoreChange?: (score: number) => void;
+  /** Fired when a line clear generates garbage to send opponents (versus multiplayer). */
+  onGarbageSent?: (lines: number) => void;
 }
 
 const HORIZONTAL_ACTIONS = ['moveLeft', 'moveRight'] as const;
@@ -41,12 +43,15 @@ export class Game {
   private scoreManager = new ScoreManager();
   private onSound?: (event: SoundEvent) => void;
   private onHighScoreChange?: (score: number) => void;
+  private onGarbageSent?: (lines: number) => void;
+  private rng: () => number;
 
   private active: ActivePiece | null = null;
   private holdType: PieceType | null = null;
   private canHold = true;
   private phase: GamePhase = 'playing';
   private highScore: number;
+  private pendingGarbage = 0;
 
   private elapsedMs = 0;
   private gravityTimer = 0;
@@ -61,10 +66,12 @@ export class Game {
   constructor(options: GameOptions = {}) {
     this.config = options.config ?? DEFAULT_CONFIG;
     this.board = new Board(this.config);
+    this.rng = options.rng ?? Math.random;
     this.randomBag = new RandomBag(options.rng);
     this.highScore = options.initialHighScore ?? 0;
     this.onSound = options.onSound;
     this.onHighScoreChange = options.onHighScoreChange;
+    this.onGarbageSent = options.onGarbageSent;
     this.spawnNext();
   }
 
@@ -80,6 +87,7 @@ export class Game {
     this.lockTimer = 0;
     this.lockResets = 0;
     this.lineClearAnim = null;
+    this.pendingGarbage = 0;
     this.dasState.moveLeft = { timer: 0, repeating: false };
     this.dasState.moveRight = { timer: 0, repeating: false };
     this.spawnNext();
@@ -87,6 +95,11 @@ export class Game {
 
   setHighScore(score: number): void {
     this.highScore = score;
+  }
+
+  /** Queues garbage rows from an opponent's attack (versus multiplayer). Applied just before the next piece spawns. */
+  receiveGarbage(lines: number): void {
+    if (lines > 0) this.pendingGarbage += lines;
   }
 
   /** Advances the simulation by dtMs and applies any queued input. Call once per animation frame. */
@@ -156,6 +169,7 @@ export class Game {
       phase: this.phase,
       lineClear: this.lineClearAnim,
       highScore: this.highScore,
+      pendingGarbage: this.pendingGarbage,
     };
   }
 
@@ -300,18 +314,31 @@ export class Game {
 
   private finishLineClear(): void {
     if (!this.lineClearAnim) return;
+    const linesCleared = this.lineClearAnim.rows.length;
     this.board.clearRows(this.lineClearAnim.rows);
-    const result = this.scoreManager.applyLineClear(this.lineClearAnim.rows.length);
+    this.scoreManager.applyLineClear(linesCleared);
     this.lineClearAnim = null;
     this.maybeUpdateHighScore();
-    void result;
+
+    const { combo, backToBack } = this.scoreManager.snapshot;
+    const garbage = garbageForClear(linesCleared, combo, backToBack);
+    if (garbage > 0) this.onGarbageSent?.(garbage);
+
     this.phase = 'playing';
     this.spawnNext();
   }
 
   private spawnNext(): void {
+    this.applyPendingGarbage();
     this.spawnFromType(this.randomBag.next());
     this.canHold = true;
+  }
+
+  private applyPendingGarbage(): void {
+    if (this.pendingGarbage <= 0) return;
+    const holes = Array.from({ length: this.pendingGarbage }, () => Math.floor(this.rng() * this.config.cols));
+    this.board.insertGarbageRows(this.pendingGarbage, holes);
+    this.pendingGarbage = 0;
   }
 
   private spawnFromType(type: PieceType): void {

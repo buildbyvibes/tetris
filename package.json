@@ -14,19 +14,26 @@
     "build:shared": "tsc -p shared && node scripts/copy-shared.mjs",
     "build:chrome": "npm run build:shared && tsc -p chrome-extension",
     "build:vscode": "npm run build:shared && tsc -p vscode-extension && tsc -p vscode-extension/webview",
-    "build": "npm run build:chrome && npm run build:vscode",
+    "build:web": "npm run build:shared && tsc -p web-client",
+    "build:server": "npm run build:shared && tsc -p server",
+    "build": "npm run build:chrome && npm run build:vscode && npm run build:web && npm run build:server",
     "watch": "node scripts/watch.mjs",
     "clean": "node scripts/clean.mjs",
     "package:chrome": "node scripts/package-chrome.mjs",
     "package:vscode": "node scripts/package-vscode.mjs",
     "package": "npm run build && npm run package:chrome && npm run package:vscode",
     "chrome": "npm run build:chrome && node scripts/launch-chrome.mjs",
-    "vscode": "npm run build:vscode && node scripts/launch-vscode.mjs"
+    "vscode": "npm run build:vscode && node scripts/launch-vscode.mjs",
+    "host": "npm run build:web && npm run build:server && node server/server.js"
+  },
+  "dependencies": {
+    "ws": "^8.21.1"
   },
   "devDependencies": {
     "@types/chrome": "^0.0.270",
     "@types/node": "^22.7.0",
     "@types/vscode": "^1.85.0",
+    "@types/ws": "^8.18.1",
     "@vscode/vsce": "^3.1.0",
     "typescript": "^5.6.2"
   }

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tetris LAN</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <section id="screen-join" class="screen">
+        <h1>TETRIS <span class="accent">LAN</span></h1>
+        <p class="subtitle">Up to 4 players on the same network. Clear 2+ lines to send garbage to an opponent — last one standing wins.</p>
+        <form id="join-form">
+          <input id="name-input" type="text" placeholder="Your name" maxlength="16" autocomplete="off" required />
+          <button type="submit">Join</button>
+        </form>
+        <p id="join-error" class="error" hidden></p>
+      </section>
+
+      <section id="screen-lobby" class="screen" hidden>
+        <h1>Lobby</h1>
+        <p id="lobby-banner" class="subtitle"></p>
+        <ul id="player-list"></ul>
+        <button id="start-btn" type="button" disabled>Start Match</button>
+        <p class="hint">Need at least 2 players to start.</p>
+      </section>
+
+      <section id="screen-game" class="screen" hidden>
+        <div id="game-layout">
+          <div id="self-panel">
+            <canvas id="self-canvas" tabindex="0"></canvas>
+          </div>
+          <div id="opponents-panel"></div>
+        </div>
+      </section>
+    </div>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

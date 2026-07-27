@@ -70,4 +70,20 @@ export class Board {
     const cleared = Board.emptyGrid(rows.length, this.cols);
     this.grid = [...cleared, ...remaining];
   }
+
+  /**
+   * Inserts `count` garbage rows at the bottom (each with a single random
+   * hole column) and drops the same number of rows off the top. Any locked
+   * cells pushed off the top are simply discarded — the next spawn's
+   * isValidPosition check naturally detects the resulting top-out.
+   */
+  insertGarbageRows(count: number, holeColumns: number[]): void {
+    if (count <= 0) return;
+    const newRows: Cell[][] = Array.from({ length: count }, (_, i) => {
+      const row = new Array<Cell>(this.cols).fill('garbage');
+      row[holeColumns[i % holeColumns.length]] = null;
+      return row;
+    });
+    this.grid = [...this.grid.slice(count), ...newRows];
+  }
 }

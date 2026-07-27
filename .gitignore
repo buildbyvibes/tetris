@@ -6,6 +6,8 @@ vscode-extension/out/
 # `npm run build:shared` via scripts/copy-shared.mjs.
 chrome-extension/shared/
 vscode-extension/webview/shared/
+web-client/shared/
+server/shared/
 
 # Compiled output living alongside its .ts source.
 shared/*.js
@@ -20,5 +22,21 @@ vscode-extension/webview/app.js
 vscode-extension/webview/app.js.map
 vscode-extension/webview/app.d.ts
 vscode-extension/webview/app.d.ts.map
+web-client/app.js
+web-client/app.js.map
+web-client/app.d.ts
+web-client/app.d.ts.map
+web-client/network.js
+web-client/network.js.map
+web-client/network.d.ts
+web-client/network.d.ts.map
+server/server.js
+server/server.js.map
+server/server.d.ts
+server/server.d.ts.map
+server/room.js
+server/room.js.map
+server/room.d.ts
+server/room.d.ts.map
 
 *.tsbuildinfo

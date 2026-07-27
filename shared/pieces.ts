@@ -51,6 +51,9 @@ export const PIECE_CELLS: Record<PieceType, Record<RotationState, Vec2[]>> = {
 
 export const PIECE_TYPES: PieceType[] = ['I', 'O', 'T', 'S', 'Z', 'J', 'L'];
 
+/** Color for locked 'garbage' cells sent by an opponent (versus multiplayer). */
+export const GARBAGE_COLOR = '#5b6072';
+
 export const PIECE_COLORS: Record<PieceType, string> = {
   I: '#00f0f0',
   O: '#f0f000',

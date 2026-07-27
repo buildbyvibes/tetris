@@ -1,7 +1,7 @@
-// Watches all three TypeScript projects concurrently. The shared engine is
-// compiled independently, then re-vendored into each extension's folder
-// whenever its output changes, so chrome-extension/ and
-// vscode-extension/webview/ always see a fresh copy without a bundler.
+// Watches all TypeScript projects concurrently. The shared engine is
+// compiled independently, then re-vendored into each host's folder
+// whenever its output changes, so chrome-extension/, vscode-extension/webview/,
+// web-client/, and server/ always see a fresh copy without a bundler.
 import { spawn } from 'node:child_process';
 import { watch } from 'node:fs';
 import { execSync } from 'node:child_process';
@@ -39,8 +39,10 @@ watch(join(root, 'shared'), { recursive: false }, (_event, filename) => {
   }
 });
 
-console.log('Watching shared/, chrome-extension/, vscode-extension/ for changes...');
+console.log('Watching shared/, chrome-extension/, vscode-extension/, web-client/, server/ for changes...');
 run('shared', ['-p', 'shared', '--watch', '--preserveWatchOutput']);
 run('chrome', ['-p', 'chrome-extension', '--watch', '--preserveWatchOutput']);
 run('vscode-ext', ['-p', 'vscode-extension', '--watch', '--preserveWatchOutput']);
 run('vscode-webview', ['-p', 'vscode-extension/webview', '--watch', '--preserveWatchOutput']);
+run('web-client', ['-p', 'web-client', '--watch', '--preserveWatchOutput']);
+run('server', ['-p', 'server', '--watch', '--preserveWatchOutput']);

@@ -1,5 +1,9 @@
-import type { ActivePiece, GameConfig, GameSnapshot, PieceType } from './types.js';
-import { getCells, pieceGridSize, PIECE_COLORS } from './pieces.js';
+import type { ActivePiece, Cell, GameConfig, GameSnapshot, PieceType } from './types.js';
+import { getCells, pieceGridSize, PIECE_COLORS, GARBAGE_COLOR } from './pieces.js';
+
+function cellColor(cell: Exclude<Cell, null>): string {
+  return cell === 'garbage' ? GARBAGE_COLOR : PIECE_COLORS[cell];
+}
 
 export interface RendererTheme {
   background: string;
@@ -93,6 +97,7 @@ export class Renderer {
     }
 
     this.drawSidebar(snapshot);
+    this.drawGarbageWarning(snapshot);
 
     if (snapshot.phase === 'paused') {
       this.drawOverlay('PAUSED', 'Press P to resume');
@@ -149,7 +154,7 @@ export class Renderer {
       for (let x = 0; x < row.length; x++) {
         const cell = row[x];
         if (cell) {
-          this.drawCell(x, y - bufferRows, PIECE_COLORS[cell], 1);
+          this.drawCell(x, y - bufferRows, cellColor(cell), 1);
         }
       }
     }
@@ -174,7 +179,7 @@ export class Renderer {
       const boardX = posX + cell.x;
       const boardY = posY + cell.y - bufferRows;
       if (boardY < 0) continue;
-      this.drawCell(boardX, boardY, PIECE_COLORS[type], ghost ? 0.25 : 1, ghost);
+      this.drawCell(boardX, boardY, cellColor(type), ghost ? 0.25 : 1, ghost);
     }
   }
 
@@ -199,6 +204,18 @@ export class Renderer {
       ctx.fillRect(px + inset, py + cellSize - inset - Math.max(2, cellSize * 0.16), cellSize - inset * 2, Math.max(2, cellSize * 0.16));
     }
     ctx.restore();
+  }
+
+  /** Thin red bar along the board's left edge showing queued incoming garbage rows (versus multiplayer). */
+  private drawGarbageWarning(snapshot: GameSnapshot): void {
+    if (snapshot.pendingGarbage <= 0) return;
+    const { ctx, cellSize } = this;
+    const rows = Math.min(snapshot.pendingGarbage, this.config.visibleRows);
+    const width = Math.max(3, cellSize * 0.15);
+    const x = this.boardOriginX();
+    const y = this.boardOriginY() + this.boardPixelHeight - rows * cellSize;
+    ctx.fillStyle = '#e04b4b';
+    ctx.fillRect(x, y, width, rows * cellSize);
   }
 
   private sidebarOriginX(): number {

@@ -1,6 +1,7 @@
 export type PieceType = 'I' | 'O' | 'T' | 'S' | 'Z' | 'J' | 'L';
 
-export type Cell = PieceType | null;
+/** 'garbage' cells come from an opponent's attack in multiplayer; they render distinctly and aren't a placeable piece type. */
+export type Cell = PieceType | 'garbage' | null;
 
 export type RotationState = 0 | 1 | 2 | 3;
 
@@ -55,6 +56,8 @@ export interface GameSnapshot {
   phase: GamePhase;
   lineClear: LineClearAnimation | null;
   highScore: number;
+  /** Garbage rows queued from opponent attacks, not yet inserted (applied just before the next piece spawns). */
+  pendingGarbage: number;
 }
 
 export interface GameConfig {
